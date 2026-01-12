@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glamour Glow: Makeup Artist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 100%);
+            touch-action: manipulation;
+        }
+        .title-font { font-family: 'Pacifico', cursive; }
+        .canvas-container {
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            background: #fff;
+        }
+        .tool-btn {
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .tool-btn:hover { transform: scale(1.05); }
+        .tool-btn.active {
+            border: 3px solid #d81b60;
+            background: #fce4ec;
+        }
+        .color-dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .color-dot:active { transform: scale(0.9); }
+        
+        #gameCanvas {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4">
+
+    <!-- Header -->
+    <header class="text-center mb-6">
+        <h1 class="text-4xl md:text-5xl text-pink-600 title-font mb-2">Glamour Glow</h1>
+        <p class="text-gray-600 italic">Jadilah Makeup Artist Profesional!</p>
+    </header>
+
+    <main class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Kolom Kiri: Tools -->
+        <div class="bg-white/80 backdrop-blur-sm p-6 rounded-3xl shadow-lg order-2 lg:order-1">
+            <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <span class="text-2xl">💄</span> Menu Riasan
+            </h2>
+            
+            <div class="space-y-6">
+                <!-- Eye Makeup -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Eyeshadow & Bulu Mata</label>
+                    <div class="flex flex-wrap gap-2">
+                        <div class="color-dot bg-[#ff9999]" onclick="applyMakeup('eyes', '#ff9999')"></div>
+                        <div class="color-dot bg-[#99ccff]" onclick="applyMakeup('eyes', '#99ccff')"></div>
+                        <div class="color-dot bg-[#cc99ff]" onclick="applyMakeup('eyes', '#cc99ff')"></div>
+                        <div class="color-dot bg-[#ffd700]" onclick="applyMakeup('eyes', '#ffd700')"></div>
+                        <div class="color-dot bg-[#000000]" onclick="applyMakeup('eyes', '#000000')"></div>
+                        <button onclick="clearPart('eyes')" class="text-xs bg-gray-200 px-2 py-1 rounded">Hapus</button>
+                    </div>
+                </div>
+
+                <!-- Lipstick -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Lipstik</label>
+                    <div class="flex flex-wrap gap-2">
+                        <div class="color-dot bg-[#e91e63]" onclick="applyMakeup('lips', '#e91e63')"></div>
+                        <div class="color-dot bg-[#ff5252]" onclick="applyMakeup('lips', '#ff5252')"></div>
+                        <div class="color-dot bg-[#880e4f]" onclick="applyMakeup('lips', '#880e4f')"></div>
+                        <div class="color-dot bg-[#ff80ab]" onclick="applyMakeup('lips', '#ff80ab')"></div>
+                        <div class="color-dot bg-[#ffab40]" onclick="applyMakeup('lips', '#ffab40')"></div>
+                        <button onclick="clearPart('lips')" class="text-xs bg-gray-200 px-2 py-1 rounded">Hapus</button>
+                    </div>
+                </div>
+
+                <!-- Accessories -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Aksesoris</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="toggleAccessory('earrings')" class="bg-pink-100 hover:bg-pink-200 py-2 rounded-lg text-xs font-bold text-pink-700">Anting</button>
+                        <button onclick="toggleAccessory('necklace')" class="bg-pink-100 hover:bg-pink-200 py-2 rounded-lg text-xs font-bold text-pink-700">Kalung</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kolom Tengah: Canvas -->
+        <div class="lg:col-span-1 order-1 lg:order-2 flex flex-col items-center">
+            <div class="canvas-container bg-white">
+                <canvas id="gameCanvas" width="500" height="600"></canvas>
+            </div>
+            
+            <div class="mt-4 flex gap-4">
+                <button onclick="resetGame()" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-full font-bold shadow-md">Reset</button>
+                <button onclick="saveImage()" class="bg-pink-600 hover:bg-pink-700 text-white px-6 py-2 rounded-full font-bold shadow-md">Simpan Hasil</button>
+            </div>
+        </div>
+
+        <!-- Kolom Kanan: Skincare/Spa -->
+        <div class="bg-white/80 backdrop-blur-sm p-6 rounded-3xl shadow-lg order-3">
+            <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <span class="text-2xl">✨</span> Perawatan Wajah
+            </h2>
+            <p class="text-sm text-gray-600 mb-4">Klik pada jerawat untuk membersihkannya!</p>
+            
+            <div id="skincareStatus" class="p-4 bg-green-50 rounded-xl text-green-700 text-sm font-bold text-center border border-green-200">
+                Wajah sudah bersih!
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="mt-8 text-gray-500 text-sm">
+        &copy; 2024 Glamour Glow Makeup Studio
+    </footer>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // State Game
+        let state = {
+            eyes: null,
+            lips: null,
+            earrings: false,
+            necklace: false,
+            blemishes: [
+                {x: 180, y: 250, active: true},
+                {x: 320, y: 280, active: true},
+                {x: 250, y: 350, active: true}
+            ]
+        };
+
+        // Gambar Base Karakter (Menggunakan Gambar Vektor Sederhana via Code)
+        function drawCharacter() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Background Gradasi Halus di Canvas
+            const gradient = ctx.createRadialGradient(250, 300, 50, 250, 300, 300);
+            gradient.addColorStop(0, '#ffffff');
+            gradient.addColorStop(1, '#fff5f7');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Leher
+            ctx.fillStyle = '#f9d5b0';
+            ctx.fillRect(210, 450, 80, 50);
+
+            // Wajah (Bentuk Oval)
+            ctx.beginPath();
+            ctx.ellipse(250, 300, 150, 180, 0, 0, Math.PI * 2);
+            ctx.fillStyle = '#f9d5b0';
+            ctx.fill();
+            ctx.strokeStyle = '#e0b890';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Telinga
+            ctx.beginPath();
+            ctx.arc(100, 300, 20, 0, Math.PI * 2);
+            ctx.arc(400, 300, 20, 0, Math.PI * 2);
+            ctx.fillStyle = '#f9d5b0';
+            ctx.fill();
+
+            // Mata (Base Putih)
+            drawEyeBase(180, 260);
+            drawEyeBase(320, 260);
+
+            // Hidung
+            ctx.beginPath();
+            ctx.moveTo(250, 320);
+            ctx.quadraticCurveTo(265, 360, 250, 360);
+            ctx.strokeStyle = '#d4a373';
+            ctx.stroke();
+
+            // Bibir (Base)
+            ctx.beginPath();
+            ctx.moveTo(200, 400);
+            ctx.quadraticCurveTo(250, 430, 300, 400);
+            ctx.quadraticCurveTo(250, 410, 200, 400);
+            ctx.fillStyle = '#ffc1cc';
+            ctx.fill();
+
+            // Rambut Sederhana
+            ctx.beginPath();
+            ctx.moveTo(100, 280);
+            ctx.quadraticCurveTo(100, 100, 250, 100);
+            ctx.quadraticCurveTo(400, 100, 400, 280);
+            ctx.lineWidth = 40;
+            ctx.strokeStyle = '#4e342e';
+            ctx.stroke();
+
+            // Render Layer Makeup & Aksesoris
+            renderLayers();
+            drawBlemishes();
+        }
+
+        function drawEyeBase(x, y) {
+            ctx.beginPath();
+            ctx.ellipse(x, y, 30, 15, 0, 0, Math.PI * 2);
+            ctx.fillStyle = 'white';
+            ctx.fill();
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            
+            // Pupil
+            ctx.beginPath();
+            ctx.arc(x, y, 10, 0, Math.PI * 2);
+            ctx.fillStyle = '#333';
+            ctx.fill();
+        }
+
+        function renderLayers() {
+            // Render Eyeshadow
+            if (state.eyes) {
+                ctx.globalAlpha = 0.5;
+                ctx.fillStyle = state.eyes;
+                [180, 320].forEach(x => {
+                    ctx.beginPath();
+                    ctx.ellipse(x, 250, 35, 20, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                ctx.globalAlpha = 1.0;
+            }
+
+            // Render Lipstick
+            if (state.lips) {
+                ctx.fillStyle = state.lips;
+                ctx.beginPath();
+                ctx.moveTo(200, 400);
+                ctx.quadraticCurveTo(250, 435, 300, 400);
+                ctx.quadraticCurveTo(250, 390, 200, 400);
+                ctx.fill();
+            }
+
+            // Render Anting
+            if (state.earrings) {
+                ctx.fillStyle = '#ffd700';
+                ctx.beginPath();
+                ctx.arc(100, 320, 8, 0, Math.PI * 2);
+                ctx.arc(400, 320, 8, 0, Math.PI * 2);
+                ctx.fill();
+                // Kilauan
+                ctx.fillStyle = 'white';
+                ctx.beginPath();
+                ctx.arc(98, 318, 2, 0, Math.PI * 2);
+                ctx.arc(398, 318, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Render Kalung
+            if (state.necklace) {
+                ctx.beginPath();
+                ctx.arc(250, 400, 100, 0.4, Math.PI - 0.4);
+                ctx.strokeStyle = '#ffd700';
+                ctx.lineWidth = 4;
+                ctx.stroke();
+                
+                // Permata kalung
+                ctx.fillStyle = '#00bcd4';
+                ctx.beginPath();
+                ctx.arc(250, 500, 12, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawBlemishes() {
+            state.blemishes.forEach(b => {
+                if (b.active) {
+                    ctx.beginPath();
+                    ctx.arc(b.x, b.y, 5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ff8a80';
+                    ctx.fill();
+                }
+            });
+            
+            const activeCount = state.blemishes.filter(b => b.active).length;
+            const status = document.getElementById('skincareStatus');
+            if (activeCount > 0) {
+                status.innerText = `Ada ${activeCount} jerawat yang perlu dibersihkan!`;
+                status.className = "p-4 bg-orange-50 rounded-xl text-orange-700 text-sm font-bold text-center border border-orange-200";
+            } else {
+                status.innerText = "Wajah cantik dan bercahaya!";
+                status.className = "p-4 bg-green-50 rounded-xl text-green-700 text-sm font-bold text-center border border-green-200";
+            }
+        }
+
+        // Event Klik Canvas (Untuk Skincare)
+        canvas.addEventListener('mousedown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+            const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+            state.blemishes.forEach(b => {
+                const dist = Math.sqrt((x - b.x)**2 + (y - b.y)**2);
+                if (dist < 15) b.active = false;
+            });
+            drawCharacter();
+        });
+
+        // Makeup Functions
+        window.applyMakeup = (part, color) => {
+            state[part] = color;
+            drawCharacter();
+        };
+
+        window.clearPart = (part) => {
+            state[part] = null;
+            drawCharacter();
+        };
+
+        window.toggleAccessory = (acc) => {
+            state[acc] = !state[acc];
+            drawCharacter();
+        };
+
+        window.resetGame = () => {
+            state = {
+                eyes: null,
+                lips: null,
+                earrings: false,
+                necklace: false,
+                blemishes: [
+                    {x: 180, y: 250, active: true},
+                    {x: 320, y: 280, active: true},
+                    {x: 250, y: 350, active: true}
+                ]
+            };
+            drawCharacter();
+        };
+
+        window.saveImage = () => {
+            const link = document.createElement('a');
+            link.download = 'makeup-look-glamour-glow.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        };
+
+        // Inisialisasi
+        window.onload = drawCharacter;
+
+    </script>
+</body>
+</html>
